@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PLF Control</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PLF Control">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B2545">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0;min-height:100vh;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 30% 20%,#1B4A80,#0B2545 60%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+img{width:104px;height:104px;border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+h1{font-size:24px;margin:18px 0 6px}p{opacity:.85;line-height:1.55;margin:6px 0}
+.pasos{background:rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;text-align:left;font-size:15px;line-height:1.7;margin-top:18px;max-width:420px}
+a.btn{display:block;width:100%;max-width:420px;margin-top:20px;background:#2FB8C4;color:#0B2545;font-weight:700;font-size:17px;padding:15px;border-radius:14px;text-decoration:none}
+</style></head><body>
+<img src="icon-180.png" alt="PLF Control">
+<h1>PLF Control</h1>
+<p>Deja el ícono en tu pantalla de inicio:</p>
+<div class="pasos" id="pasos"></div>
+<a class="btn" id="abrir" href="#">Abrir PLF Control</a>
+<script>
+const APP='https://script.google.com/macros/s/AKfycbygvjyVwdeGtep0gak7GjBhSiaqxsjZU1WsLj3W0peT0Om4yBPtXUr-gddrQY334j0_Dw/exec';
+const q=new URLSearchParams(location.search), UA=navigator.userAgent;
+const IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const so=q.get('so')||(IOS?'ios':'android');
+const t=q.get('t')||localStorage.getItem('plf_t')||'';
+if(q.get('t'))localStorage.setItem('plf_t',q.get('t'));
+const destino=APP+'?so='+so+(t?'&t='+encodeURIComponent(t):'');
+document.getElementById('abrir').href=destino;
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(standalone||!q.get('instalar')){location.replace(destino);}
+else{
+  q.delete('instalar');history.replaceState(null,'',location.pathname+'?'+q.toString());
+  document.getElementById('pasos').innerHTML = so==='android'
+   ? '1. Toca los tres puntos <b>⋮</b> arriba a la derecha.<br>2. Toca <b>"Agregar a la pantalla principal"</b> o <b>"Instalar app"</b>.<br>3. Toca <b>Agregar</b>.'
+   : (/CriOS/.test(UA)
+     ? '1. Desliza la página un poquito hacia abajo para ver todos los botones.<br>2. Toca <b>⋯</b> (Más).<br>3. Toca <b>Compartir</b> → <b>"Agregar a pantalla de inicio"</b> → <b>Agregar</b>.'
+     : '1. Toca <b>Compartir</b> (el cuadro con la flecha ⬆️ abajo).<br>2. Baja y toca <b>"Agregar a inicio"</b>.<br>3. Toca <b>Agregar</b>.');
+}
+</script></body></html>
