@@ -19,26 +19,38 @@ a.btn{display:block;width:100%;max-width:420px;margin-top:20px;background:#2FB8C
 </style></head><body>
 <img src="icon-180.png" alt="PLF Control">
 <h1>PLF Control</h1>
-<p>Deja el ícono en tu pantalla de inicio:</p>
+<p id="sub">Deja PLF Control en tu pantalla de inicio</p>
 <div class="pasos" id="pasos"></div>
-<a class="btn" id="abrir" href="#">Abrir PLF Control</a>
+<a class="btn" id="bt" href="#">Instalar</a>
+<a id="abrir" href="#" style="color:#8EE3EA;margin-top:16px;font-size:15px">Abrir sin instalar</a>
+<div id="flecha" style="display:none;position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;font-size:54px;animation:b 1s infinite">⬇️</div>
+<style>@keyframes b{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,14px)}}</style>
 <script>
 const APP='https://script.google.com/macros/s/AKfycbygvjyVwdeGtep0gak7GjBhSiaqxsjZU1WsLj3W0peT0Om4yBPtXUr-gddrQY334j0_Dw/exec';
-const q=new URLSearchParams(location.search), UA=navigator.userAgent;
+const q=new URLSearchParams(location.search), UA=navigator.userAgent, $=id=>document.getElementById(id);
 const IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
 const so=q.get('so')||(IOS?'ios':'android');
-const t=q.get('t')||localStorage.getItem('plf_t')||'';
-if(q.get('t'))localStorage.setItem('plf_t',q.get('t'));
+const t=q.get('t')||'';
 const destino=APP+'?so='+so+(t?'&t='+encodeURIComponent(t):'');
-document.getElementById('abrir').href=destino;
+$('abrir').href=destino;
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 if(standalone||!q.get('instalar')){location.replace(destino);}
 else{
   q.delete('instalar');history.replaceState(null,'',location.pathname+'?'+q.toString());
-  document.getElementById('pasos').innerHTML = so==='android'
-   ? '1. Toca los tres puntos <b>⋮</b> arriba a la derecha.<br>2. Toca <b>"Agregar a la pantalla principal"</b> o <b>"Instalar app"</b>.<br>3. Toca <b>Agregar</b>.'
-   : (/CriOS/.test(UA)
-     ? '1. Desliza la página un poquito hacia abajo para ver todos los botones.<br>2. Toca <b>⋯</b> (Más).<br>3. Toca <b>Compartir</b> → <b>"Agregar a pantalla de inicio"</b> → <b>Agregar</b>.'
-     : '1. Toca <b>Compartir</b> (el cuadro con la flecha ⬆️ abajo).<br>2. Baja y toca <b>"Agregar a inicio"</b>.<br>3. Toca <b>Agregar</b>.');
+  const SAFARI=IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp|Gmail|Outlook/.test(UA);
+  if(IOS&&!SAFARI){
+    $('pasos').innerHTML='En iPhone el ícono se instala desde <b>Safari</b>. Toca el botón y se abre solo.';
+    $('bt').textContent='Abrir en Safari';
+    $('bt').href='x-safari-'+location.origin+location.pathname+'?instalar=1&'+q.toString();
+  } else if(IOS){
+    $('pasos').innerHTML='1. Toca <b>Compartir</b> ⬆️, el botón que señala la flecha abajo.<br>2. Baja y toca <b>"Agregar a inicio"</b>.<br>3. Toca <b>Agregar</b>. ¡Listo!';
+    $('bt').style.display='none';$('flecha').style.display='block';
+  } else {
+    let ev=null;
+    $('pasos').innerHTML='Toca <b>Instalar</b> y luego confirma.';
+    $('bt').onclick=async e=>{e.preventDefault();if(ev){ev.prompt();await ev.userChoice;ev=null;}else{$('pasos').innerHTML='1. Toca los tres puntos <b>⋮</b> arriba a la derecha.<br>2. Toca <b>"Instalar app"</b> o <b>"Agregar a la pantalla principal"</b>.<br>3. Toca <b>Instalar</b>.';}};
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;});
+  }
 }
-</script></body></html>
+</script>
+</body></html>
